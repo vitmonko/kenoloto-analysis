@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kenoloto ticket factsheet</title>
+<meta name="description" content="A factsheet for one Kenoloto ticket: what it costs, what repeated play usually costs, why patterns appear in fair draws, and an integrity check of all 15,536 draws since 1995.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --paper:#FFFFFF;--surface:#F3F5F8;--ink:#13203A;--muted:#5A6577;--faint:#8892A2;--rule:#DCE1E8;
+  --ret:#2B59C3;--loss:#C23B2E;--ret-soft:#E5ECFA;--loss-soft:#F8E4E1;
+  --h1:clamp(2.4rem,5vw,3.6rem);
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#101826;--surface:#172133;--ink:#E7ECF4;--muted:#A3AEC0;--faint:#76829A;--rule:#263248;
+  --ret:#5F86E6;--loss:#E2604F;--ret-soft:#1C2A47;--loss-soft:#3A2024;}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 "Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--ret);text-underline-offset:3px}
+table,.big,.keyfacts dd,.seg,.stat b,.qp-big,.qp-balls{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--ret);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px}
+.rail{position:sticky;top:0;align-self:start;height:100vh;padding:40px 0;display:flex;flex-direction:column;gap:28px;font-size:14px}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.01em;line-height:1.2}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:4px}
+.rail nav a{display:block;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--rule)}
+.rail nav a:hover{color:var(--ink)}
+.rail nav a.on{color:var(--ink);border-left-color:var(--ink);font-weight:600}
+.asof{color:var(--muted);font-size:13px;line-height:1.5;margin-top:auto}
+.asof b{color:var(--ink);font-weight:600;display:block}
+main{padding:40px 0 96px;min-width:0}
+section{padding:64px 0 8px;border-top:1px solid var(--rule)}
+section:first-child{border-top:0;padding-top:0}
+h1{font-size:var(--h1);line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:0 0 18px;max-width:14ch}
+h2{font-size:1.9rem;line-height:1.15;letter-spacing:-.02em;font-weight:700;margin:0 0 10px}
+h3{font-size:1.05rem;font-weight:600;margin:32px 0 6px}
+p{max-width:68ch;margin:0 0 14px}
+.sub{color:var(--muted);font-size:1.1rem;max-width:60ch}
+.note{color:var(--muted);font-size:13px;line-height:1.5;max-width:76ch}
+.ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:24px 0}
+.ctl>span,.ctl label>span{font-weight:600;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--surface);border-radius:10px;padding:3px}
+.seg button{all:unset;cursor:pointer;min-width:40px;text-align:center;padding:8px 10px;border-radius:8px;font-weight:600;color:var(--muted);font-size:14px}
+.seg.num button{padding:8px 0}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
+.seg button:focus-visible{outline:2px solid var(--ret)}
+.meter{margin:6px 0 10px}
+.meter-row{display:grid;grid-template-columns:repeat(100,1fr);gap:2px;height:64px}
+.meter-row i{border-radius:2px;background:var(--ret);transition:background .35s}
+.meter-row i.l{background:var(--loss-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--loss) 35%,transparent)}
+.meter-legend{display:flex;justify-content:space-between;gap:16px;margin-top:12px}
+.big{font-size:clamp(2rem,4.2vw,3rem);font-weight:800;letter-spacing:-.03em;line-height:1}
+.big.ret{color:var(--ret)}.big.loss{color:var(--loss)}
+.meter-legend div span{display:block;color:var(--muted);font-size:14px;margin-top:6px}
+.keyfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:36px 0 0;border-top:1px solid var(--rule)}
+.keyfacts div{padding:14px 16px 0 0}
+.keyfacts dt{color:var(--muted);font-size:13px}
+.keyfacts dd{margin:2px 0 0;font-weight:700;font-size:1.2rem;letter-spacing:-.01em}
+.verdict{display:flex;gap:18px;align-items:flex-start;padding:22px 0 0}
+.badge{flex:none;background:var(--loss);color:#fff;font-weight:700;border-radius:8px;padding:6px 12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:600;color:var(--muted);text-align:right;padding:9px 10px;border-bottom:1px solid var(--rule)}
+td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+tr.sel td{background:var(--surface);font-weight:600}
+.tscroll{overflow-x:auto}
+.tscroll table{min-width:560px}
+.tscroll table.cmp{min-width:430px}
+.heat{min-width:640px;border-collapse:separate;border-spacing:3px;width:100%;font-size:13px}
+.heat th,.heat td{border:0;text-align:center;padding:8px 2px;border-radius:5px}
+.heat th{color:var(--muted)}
+.heat td.x{background:transparent;color:transparent}
+.heat td.v{font-weight:600}
+.heat .hl{outline:2px solid var(--ink);outline-offset:-1px}
+.heat thead th.hl{outline:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+figure{margin:18px 0 8px}
+.fig{position:relative;height:300px}
+.fig.tall{height:360px}.fig.short{height:230px}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px;max-width:76ch}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.duo h3{margin-top:8px}
+.callout{background:var(--surface);border-radius:12px;padding:20px 22px;margin:20px 0;max-width:72ch}
+.callout b{display:block;margin-bottom:4px}
+ul{padding-left:1.1em;max-width:70ch}li{margin:.3em 0}
+code{font-size:.92em;background:var(--surface);padding:1px 5px;border-radius:4px}
+/* calculator */
+.calc{background:var(--surface);border-radius:16px;padding:24px 26px;margin:22px 0}
+.calc-ctl{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end}
+.calc-ctl label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.calc-ctl select{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px}
+.range{display:flex;align-items:center;gap:12px;min-width:280px;flex:1}
+.range input[type=range]{flex:1;accent-color:var(--ret)}
+.range output{font-weight:700;color:var(--ink);font-size:15px;min-width:5ch;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:22px;background:var(--rule);border-radius:12px;overflow:hidden}
+.stat{background:var(--paper);padding:16px 18px}
+.stat b{display:block;font-size:clamp(1.3rem,2.4vw,1.8rem);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.stat span{display:block;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.4}
+.stat.loss b{color:var(--loss)}.stat.ret b{color:var(--ret)}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:18px;background:var(--rule)}
+.split i{display:block;height:100%}
+.split-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.split-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* pattern lab */
+.qp-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start;margin-top:22px}
+.qp-list{display:flex;flex-direction:column;gap:2px;background:var(--surface);border-radius:12px;padding:6px}
+.qp-list button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--muted)}
+.qp-list button small{color:var(--faint);font-variant-numeric:tabular-nums}
+.qp-list button:hover{color:var(--ink)}
+.qp-list button[aria-selected=true]{background:var(--ink);color:var(--paper);font-weight:600}
+.qp-list button[aria-selected=true] small{color:var(--paper);opacity:.75}
+.qp-list button:focus-visible{outline:2px solid var(--ret)}
+.qp-main{border:1px solid var(--rule);border-radius:14px;padding:24px;min-width:0}
+.qp-name{font-weight:700;font-size:1.2rem;margin-bottom:14px}
+.qp-balls{display:flex;gap:8px;flex-wrap:wrap}
+.qp-balls span{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ret)}
+.qp-desc{color:var(--muted);margin:16px 0 18px;max-width:60ch}
+.cmp{width:100%;font-size:14px}
+.cmp td,.cmp th{padding:8px 8px}
+.cmp td:first-child{color:var(--ink)}
+.rangebar{position:relative;height:10px;background:var(--surface);border-radius:5px;min-width:80px}
+.rangebar i{position:absolute;top:0;bottom:0;background:var(--ret-soft);border-radius:5px}
+.rangebar b{position:absolute;top:-3px;width:3px;height:16px;background:var(--ink);border-radius:2px}
+.qp-test{margin-top:16px;font-size:14px;color:var(--muted);line-height:1.55}
+.qp-disc{font-size:13px;color:var(--muted);line-height:1.5;margin:16px 0 0;max-width:76ch}
+.qp-disc b{color:var(--ink)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0}
+.kpi div b{display:block;font-size:1.6rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi div span{font-size:13px;color:var(--muted);line-height:1.4;display:block;margin-top:4px}
+.ok{color:var(--ret);font-weight:600}.flag{color:var(--loss);font-weight:600}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--rule);padding-top:24px;margin-top:56px}
+@media (max-width:900px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ .rail{position:static;height:auto;padding:24px 0 0;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:baseline}
+ .rail nav{display:none}.asof{margin:0}
+ .keyfacts,.stats{grid-template-columns:repeat(2,1fr)}
+ .duo{grid-template-columns:1fr}.qp-grid{grid-template-columns:minmax(0,1fr)}
+ .kpi{grid-template-columns:1fr}
+ .meter-row{height:44px;gap:1px}
+ .seg.num button{min-width:32px}
+ .qp-list{flex-direction:row;overflow-x:auto}.qp-list button{white-space:nowrap}.qp-list button small{display:none}
+ .qp-main{padding:16px}.qp-balls{gap:4px}.qp-balls span{width:34px;height:34px;font-size:13px}
+ .calc{padding:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside class="rail">
+ <div class="brand">Kenoloto<small>Ticket factsheet</small></div>
+ <nav aria-label="Sections">
+  <a href="#summary" class="on">Summary</a>
+  <a href="#payouts">Payouts</a>
+  <a href="#returns">Returns</a>
+  <a href="#cost">Cost of play</a>
+  <a href="#lab">Pattern Lab</a>
+  <a href="#integrity">Draw integrity</a>
+  <a href="#method">Method and data</a>
+ </nav>
+ <div class="asof"><b>Data as of 12 Dec 2026</b>Draw no. 15537<br>__N__ draws since 6 Nov 1995<br>Source: loto.lt</div>
+</aside>
+
+<main>
+<section id="summary">
+ <h1>Every euro buys back <span id="hCents">58</span> cents.</h1>
+ <p class="sub">A factsheet for a single Kenoloto ticket: what it costs, what it pays back on average, what repeated play usually costs, and whether the draws behave as a fair random process.</p>
+
+ <div class="ctl" role="group" aria-label="How many numbers you pick">
+  <span>Numbers you pick</span>
+  <div class="seg num kseg"></div>
+ </div>
+
+ <div class="meter" aria-live="polite">
+  <div class="meter-row" id="meter" role="img" aria-label="100 cents staked, split into returned and lost"></div>
+  <div class="meter-legend">
+   <div><div class="big ret" id="mRet">€0.58</div><span>paid back on average per €1 (nominal)</span></div>
+   <div style="text-align:right"><div class="big loss" id="mLoss">€0.42</div><span>kept by the operator</span></div>
+  </div>
+ </div>
+
+ <dl class="keyfacts">
+  <div><dt>Chance of any payout</dt><dd id="kAny">20.8%</dd></div>
+  <div><dt>Chance of a profit</dt><dd id="kProfit">15.9%</dd></div>
+  <div><dt>Top prize odds</dt><dd id="kTop">1 in 4,982</dd></div>
+  <div><dt>Top prize</dt><dd id="kTopX">500×</dd></div>
+ </dl>
+
+ <div class="verdict">
+  <span class="badge">Pass</span>
+  <p style="margin:0">No ticket type comes close to break-even. The generator-era draws show no pattern that improves results, so number choice changes nothing. If you play, treat it as paid entertainment with a fixed budget.</p>
+ </div>
+</section>
+
+<section id="payouts">
+ <h2>Payout grid</h2>
+ <p>Your prize is the multiplier in the grid times your ticket price. Darker cells pay more. The highlighted column matches your selection. A ticket costs €0.5, 1, 2, 4, 6, 10 or 20.</p>
+ <div class="tscroll"><table class="heat" id="heat"></table></div>
+ <p class="note">* Each starred prize category has its own €500,000 limit per draw. If the total owed to winners in that category is higher, they share €500,000 in proportion to ticket price, so even a small-stake winner can receive less than the grid shows. Blank cells pay nothing.</p>
+ <h3>Chance of each result, <span class="kLbl">7</span> numbers picked</h3>
+ <div class="tscroll"><table id="probT"></table></div>
+</section>
+
+<section id="returns">
+ <h2>Return by ticket type</h2>
+ <p>Expected payout per €100 staked for every number of picks. These are nominal returns, before any prize sharing under the €500,000 limits. The line at €100 is break-even.</p>
+ <figure><div class="fig short"><canvas id="cRtp" aria-label="Bar chart of nominal return by numbers picked"></canvas></div>
+ <figcaption>Exact hypergeometric calculation from the published grid. The gap to €100 is the operator's margin, 42–47%.</figcaption></figure>
+</section>
+
+<section id="cost">
+ <h2>What repeated play usually costs</h2>
+ <p>Exact results for buying one ticket per draw, worked out from every possible combination of payouts rather than simulated. Change the controls and the figures, chart and table all update together.</p>
+
+ <div class="calc">
+  <div class="calc-ctl">
+   <label><span>Numbers you pick</span><div class="seg num kseg"></div></label>
+   <label><span>Ticket price</span><select id="cPrice"><option value="0.5">€0.50</option><option value="1" selected>€1</option><option value="2">€2</option><option value="4">€4</option><option value="6">€6</option><option value="10">€10</option><option value="20">€20</option></select></label>
+   <label class="range"><span>Tickets (one per draw)</span><input type="range" id="cN" min="1" max="1095" value="365" aria-describedby="cNout"><output id="cNout">365</output></label>
+  </div>
+  <div class="stats" aria-live="polite">
+   <div class="stat"><b id="sStake">€365</b><span>Total staked</span></div>
+   <div class="stat loss"><b id="sMed">−€188</b><span>Median result: half of players do worse</span></div>
+   <div class="stat"><b id="sRange">−€227 to +€297</b><span>Middle 90% of players</span></div>
+   <div class="stat ret"><b id="sAhead">7.1%</b><span>Chance of finishing ahead</span></div>
+  </div>
+  <div class="split" id="split" role="img"></div>
+  <div class="split-legend"><span style="--c:var(--ret)" id="lAhead">Ahead</span><span style="--c:var(--faint)" id="lEven">Exactly even</span><span style="--c:var(--loss)" id="lBehind">Behind</span></div>
+ </div>
+
+ <figure><div class="fig tall"><canvas id="cFan" aria-label="Exact percentile bands of net result by number of tickets"></canvas></div>
+ <figcaption>Exact percentiles. Darker band: middle 50% of players; lighter band: middle 80%; line: median. Rare big prizes can lift the top of the lighter band, while the middle stays below break-even.</figcaption></figure>
+
+ <h3>Scenarios after <span id="scN">365</span> tickets</h3>
+ <div class="tscroll"><table id="scenT"></table></div>
+ <p class="note">Rows follow the scenario layout of EU investment documents: 5th, 25th, 50th, 75th and 95th percentiles of the exact distribution. Nominal: the €500,000 limits and prize sharing are ignored, which matters only for very large stakes.</p>
+</section>
+
+<section id="lab">
+ <h2>Pattern Lab</h2>
+ <p>Hot numbers, overdue numbers and lucky pairs show up in perfectly fair draws too. Here, 14 popular methods were tested on the real generator-era draws and on 2,000 simulated fair histories of the same length. If a method only does as well as it does on fair draws, it has no edge.</p>
+
+ <div class="kpi" id="labKpi"></div>
+
+ <div class="qp-grid">
+  <div class="qp-list" id="qpList" role="listbox" aria-label="Pattern method"></div>
+  <div class="qp-main" aria-live="polite">
+   <div class="qp-name" id="qpName"></div>
+   <div class="qp-balls" id="qpBalls" aria-label="Seven numbers this method would pick for draw no. 15538"></div>
+   <p class="qp-desc" id="qpDesc"></p>
+   <div class="tscroll"><table class="cmp" id="qpCmp"></table></div>
+   <p class="qp-test" id="qpTest"></p>
+  </div>
+ </div>
+ <p class="qp-disc"><b>Information only, not a recommendation.</b> The seven numbers are what each method would pick for draw no. 15538, using draws up to no. 15537. Every set of seven has the same real odds: 4.83% of getting your stake back, 15.95% of a profit and 0.42% of 6 or 7 matches.</p>
+
+ <h3>How often does the leader look this good by chance?</h3>
+ <figure><div class="fig short"><canvas id="cLead" aria-label="Distribution of the best method's result in fair histories"></canvas></div>
+ <figcaption id="leadCap"></figcaption></figure>
+
+ <h3>All methods</h3>
+ <div class="tscroll"><table id="btT"></table></div>
+ <p class="note">"Stake back" is 0 matches (1× refund), "profit" is 4 or more matches. The fair range is the middle 90% of the same method's results across 2,000 simulated fair histories. With 14 methods and 3 measures each, about 4 of the 42 results should fall outside their 90% fair range by chance. Methods were frozen on 12 Dec 2026; draws from no. 15538 onwards are an untouched holdout and have not been scored yet.</p>
+</section>
+
+<section id="integrity">
+ <h2>Draw integrity</h2>
+ <p>Coverage of the official archive and specific tests for unfair or dependent draws, with uncertainty ranges. Choose an era and a draw session.</p>
+
+ <h3>Archive coverage</h3>
+ <figure><div class="fig short"><canvas id="cCov" aria-label="Draws per year in the archive"></canvas></div>
+ <figcaption id="covCap"></figcaption></figcaption></figure>
+
+ <div class="ctl">
+  <span>Era</span><div class="seg" id="eraSeg"></div>
+  <span>Session</span><div class="seg" id="sesSeg"></div>
+ </div>
+ <p class="note" style="margin-top:-10px">Sessions are assigned by order within the day, only for days with three draws (from 7 Oct 2020). The archive does not record draw times.</p>
+ <div class="tscroll"><table id="intT"></table></div>
+ <p class="note">95% ranges. With 12 era and session combinations and 5 tests each, a few results outside the expected range are likely by chance alone.</p>
+
+ <figure><h3 id="devTitle">Number frequency against expectation</h3><div class="fig short"><canvas id="cDev" aria-label="Frequency deviation by number for the selection"></canvas></div>
+ <figcaption>Deviation of each number's count from one third of the draws in the selection. Blue above expectation, red below.</figcaption></figure>
+
+ <h3>Frequency test by year</h3>
+ <figure><div class="fig short"><canvas id="cYear" aria-label="Chi-square statistic by year"></canvas></div>
+ <figcaption>χ² with 59 degrees of freedom, scaled for drawing without replacement. Dashed line: 95% threshold (__CRIT__). By chance alone, one or two of the 32 years would cross it; three did, all in the mechanical era.</figcaption></figure>
+
+ <div class="duo">
+  <figure><h3>Numbers repeated from the previous draw</h3><div class="fig short"><canvas id="cOv" aria-label="Overlap with previous draw"></canvas></div>
+  <figcaption>All draws. Bars: observed; line: exact theory. This checks one kind of dependence, whether numbers carry over from one draw to the next more or less often than chance. Average 6.69 against 6.67.</figcaption></figure>
+  <figure><h3>Sum of the 20 drawn numbers</h3><div class="fig short"><canvas id="cSum" aria-label="Distribution of draw sums"></canvas></div>
+  <figcaption>All draws, bins of 20. Observed mean 608.6, SD 64.2; theory 610 and 63.8.</figcaption></figure>
+ </div>
+</section>
+
+<section id="method">
+ <h2>Method and data</h2>
+ <ul>
+  <li>20 numbers are drawn from 1–60; you pick 2–10. Three draws a day, broadcast at 11:55, 17:55 and 22:30. Since 21 January 2025, numbers come from a random number generator certified by BMM Spain Testlabs and approved by the Lithuanian Gaming Supervisory Authority.</li>
+  <li>Odds: exact hypergeometric probabilities, C(20,h)·C(40,k−h)/C(60,k). Cost of play: exact convolution of the single-ticket payout distribution, one ticket per draw.</li>
+  <li>Pattern back-test: each method picks before every generator-era draw from no. 13567, using only earlier draws. Fair histories: 2,000 sequences of 2,071 random draws, scored with the same code.</li>
+  <li>Frequency tests: Pearson χ² scaled by 1.5 × 59/60 for sampling without replacement.</li>
+  <li>Data: <a href="https://github.com/vitmonko/kenoloto-analysis/tree/main/data">all draws as CSV</a>. Code: <a href="https://github.com/vitmonko/kenoloto-analysis/tree/main/analysis">analysis scripts</a>. Results, including every method's pick and outcome for every draw: <a href="https://github.com/vitmonko/kenoloto-analysis/tree/main/results">results folder</a>.</li>
+  <li>Sources: <a href="https://loto.lt/lt/lotteries/kenoloto">loto.lt rules summary</a> (the official rules text is kept at Olifėja's office) and the <a href="https://loto.lt/lt/statistic/kenoloto?tab=archive">loto.lt results archive</a>, read on 12 December 2026.</li>
+ </ul>
+ <p>Need to talk to someone about gambling? <a href="https://zaiskatsakingai.lt">zaiskatsakingai.lt</a></p>
+ <footer>Independent analysis, not affiliated with Olifėja or Perlas. Gambling is for adults aged 18 and over. Figures are model results, not predictions or recommendations.</footer>
+</section>
+</main>
+</div>
+
+<script>
+const D=__D__, BT=__BT__, LAB=__LAB__, INT=__INT__;
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=(v,d=0)=>(v<0?'−':v>0?'+':'')+'€'+fmt(Math.abs(v),d);
+const eur=(v,d=0)=>'€'+fmt(v,d);
+const pct=(x,d=1)=>(x*100).toFixed(d)+'%';
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return'#'+A.map((x,i)=>Math.round(x*t+B[i]*(1-t)).toString(16).padStart(2,'0')).join('')}
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={ink:cssv('--ink'),muted:cssv('--muted'),faint:cssv('--faint'),rule:cssv('--rule'),ret:cssv('--ret'),loss:cssv('--loss'),retSoft:cssv('--ret-soft'),paper:cssv('--paper'),surface:cssv('--surface')};
+const hasChart=typeof Chart!=='undefined';
+if(hasChart){Chart.defaults.font.family='"Schibsted Grotesk",system-ui,sans-serif';Chart.defaults.font.size=12;Chart.defaults.color=C.muted;Chart.defaults.borderColor=C.rule;
+ Chart.defaults.plugins.legend.display=false;Chart.defaults.maintainAspectRatio=false;
+ Object.assign(Chart.defaults.plugins.tooltip,{backgroundColor:C.ink,titleColor:C.paper,bodyColor:C.paper,padding:10,cornerRadius:6,displayColors:false});}
+const refLine=(val,label,pos='right')=>({id:'ref'+label,afterDatasetsDraw(c){const y=c.scales.y.getPixelForValue(val),{left,right,top,bottom}=c.chartArea,x=c.ctx;if(y<top||y>bottom)return;x.save();x.strokeStyle=C.ink;x.setLineDash([5,4]);x.beginPath();x.moveTo(left,y);x.lineTo(right,y);x.stroke();x.setLineDash([]);x.fillStyle=C.ink;x.textAlign=pos;x.fillText(label,pos==='right'?right:left+6,y-6);x.restore();}});
+const RT=Object.fromEntries(D.rtp.map(r=>[r.k,r]));
+const STAR={10:[10,9],9:[9,8],8:[8],7:[7],6:[6]};
+function comb(n,k){if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r}
+const P=(k,h)=>comb(20,h)*comb(40,k-h)/comb(60,k);
+let K=7;
+
+/* ---------- picks controls (two synced selectors) ---------- */
+document.querySelectorAll('.kseg').forEach(seg=>{
+ for(let k=2;k<=10;k++){const b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.k=k;b.setAttribute('aria-label',k+' numbers');b.onclick=()=>setK(k);seg.appendChild(b);}
+ seg.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&K<10){setK(K+1);seg.querySelector(`[data-k="${K}"]`).focus()}if(e.key==='ArrowLeft'&&K>2){setK(K-1);seg.querySelector(`[data-k="${K}"]`).focus()}});
+});
+for(let i=0;i<100;i++)$('meter').appendChild(document.createElement('i'));
+
+/* ---------- payout grid ---------- */
+(function(){const ks=[2,3,4,5,6,7,8,9,10];const max=Math.log10(25000);
+ let h='<thead><tr><th scope="col">Matched</th>'+ks.map(k=>`<th scope="col" data-k="${k}">Pick ${k}</th>`).join('')+'</tr></thead><tbody>';
+ for(let hit=10;hit>=0;hit--){h+=`<tr><th scope="row">${hit}</th>`;
+  for(const k of ks){const m=D.table[k][hit];
+   if(m===undefined){h+=`<td class="x" data-k="${k}">–</td>`;continue}
+   const t=Math.log10(m)/max,a=Math.round(12+t*88),s=(STAR[k]||[]).includes(hit);
+   h+=`<td class="v" data-k="${k}" style="background:color-mix(in srgb,${C.ret} ${a}%,${C.paper});color:${t>0.45?'#fff':C.ink}" title="Pick ${k}, match ${hit}: ${fmt(m)}× stake, chance 1 in ${fmt(Math.round(1/P(k,hit)))}">${fmt(m)}×${s?'*':''}</td>`;}
+  h+='</tr>';}
+ $('heat').innerHTML=h+'</tbody>';})();
+
+/* ---------- return chart ---------- */
+let rtpChart;
+if(hasChart){rtpChart=new Chart($('cRtp'),{type:'bar',data:{labels:D.rtp.map(r=>'Pick '+r.k),datasets:[{data:D.rtp.map(r=>r.rtp),backgroundColor:C.ret,borderRadius:4,borderSkipped:'start',barPercentage:.62,categoryPercentage:.9}]},
+ options:{scales:{y:{min:0,max:100,grid:{color:C.rule},border:{display:false},ticks:{callback:v=>'€'+v,stepSize:25}},x:{grid:{display:false},border:{color:C.rule}}},
+ plugins:{tooltip:{callbacks:{label:i=>`€${i.raw.toFixed(2)} back per €100 · margin ${(100-i.raw).toFixed(1)}%`}}}},
+ plugins:[refLine(100,'Break-even €100'),{id:'vals',afterDatasetsDraw(c){const x=c.ctx;x.save();x.fillStyle=C.ink;x.textAlign='center';x.font='600 12px "Schibsted Grotesk",sans-serif';c.getDatasetMeta(0).data.forEach((b,i)=>x.fillText('€'+D.rtp[i].rtp.toFixed(0),b.x,b.y-6));x.restore();}}]});}
+
+/* ---------- exact cost of play ---------- */
+const NMAX=1095, QS=[0.05,0.10,0.25,0.5,0.75,0.90,0.95];
+const costCache={};
+function ticketDist(k){const m=new Map();for(let h=0;h<=k;h++){const v=D.table[k][h]||0;m.set(v,(m.get(v)||0)+P(k,h));}return [...m.entries()];}
+function costRun(k){ // exact distribution of total payout (in stakes) after n tickets, n = 1..NMAX
+ if(costCache[k])return costCache[k];
+ const cap=4*NMAX+10, out=Array.from({length:NMAX+1},()=>null), td=ticketDist(k);
+ let dist=new Float64Array(cap+2);dist[0]=1;
+ for(let n=1;n<=NMAX;n++){const nw=new Float64Array(cap+2);
+  for(const [v,p] of td){
+   if(v===0){for(let j=0;j<=cap+1;j++)nw[j]+=dist[j]*p;continue}
+   if(v>cap){let s=0;for(let j=0;j<=cap+1;j++)s+=dist[j];nw[cap+1]+=s*p;continue}
+   for(let j=0;j+v<=cap;j++)nw[j+v]+=dist[j]*p;
+   let s=dist[cap+1];for(let j=cap+1-v;j<=cap;j++)s+=dist[j];nw[cap+1]+=s*p;}
+  dist=nw;
+  const q=QS.map(()=>null);let c=0,qi=0,ahead=0,even=dist[n];
+  for(let j=0;j<=cap+1&&qi<QS.length;j++){c+=dist[j];while(qi<QS.length&&c>=QS[qi]-1e-12){q[qi]=j<=cap?j-n:Infinity;qi++;}}
+  for(let j=n+1;j<=cap+1;j++)ahead+=dist[j];
+  out[n]={q,ahead,even,behind:Math.max(0,1-ahead-even),capNet:cap-n};}
+ return costCache[k]=out;}
+let fanChart;
+function fmtQ(v,price,n,capNet){return v===Infinity?'more than '+money(capNet*price):money(v*price)}
+function updateCost(){
+ const price=+$('cPrice').value,n=+$('cN').value,run=costRun(K),r=run[n];
+ $('cNout').textContent=fmt(n);$('scN').textContent=fmt(n);
+ $('sStake').textContent=eur(n*price,price<1?2:0);
+ $('sMed').textContent=fmtQ(r.q[3],price,n,r.capNet);
+ $('sRange').textContent=fmtQ(r.q[0],price,n,r.capNet)+' to '+fmtQ(r.q[6],price,n,r.capNet);
+ $('sAhead').textContent=pct(r.ahead,r.ahead<0.001&&r.ahead>0?2:1);
+ $('split').innerHTML=`<i style="width:${r.ahead*100}%;background:${C.ret}"></i><i style="width:${r.even*100}%;background:${C.faint}"></i><i style="width:${r.behind*100}%;background:${C.loss}"></i>`;
+ $('split').setAttribute('aria-label',`Ahead ${pct(r.ahead)}, exactly even ${pct(r.even)}, behind ${pct(r.behind)}`);
+ $('lAhead').textContent='Ahead '+pct(r.ahead);$('lEven').textContent='Exactly even '+pct(r.even);$('lBehind').textContent='Behind '+pct(r.behind);
+ const rows=[['Stress (5th percentile)',0],['Unfavourable (25th)',2],['Moderate (median)',3],['Favourable (75th)',4],['Best 5% (95th)',6]];
+ $('scenT').innerHTML='<thead><tr><th>Scenario</th><th>You get back</th><th>Net result</th><th>Return</th></tr></thead><tbody>'+rows.map(([nm,i])=>{const v=r.q[i];const inf=v===Infinity;
+  return `<tr${i===3?' class="sel"':''}><td>${nm}</td><td>${inf?'more than '+eur((r.capNet+n)*price):eur((n+v)*price,price<1?2:0)}</td><td style="color:${(inf||v>0)?'var(--ret)':v<0?'var(--loss)':'inherit'}">${fmtQ(v,price,n,r.capNet)}</td><td>${inf?'–':((v/n)*100).toFixed(1)+'%'}</td></tr>`}).join('')+
+  `<tr><td>Chance of finishing ahead</td><td></td><td></td><td>${pct(r.ahead)}</td></tr><tr><td>Chance of exactly breaking even</td><td></td><td></td><td>${pct(r.even)}</td></tr><tr><td>Chance of finishing behind</td><td></td><td></td><td>${pct(r.behind)}</td></tr></tbody>`;
+ if(fanChart){const step=Math.max(1,Math.ceil(n/240)),xs=[];for(let i=1;i<=n;i+=step)xs.push(i);if(xs.at(-1)!==n)xs.push(n);
+  const ser=qi=>xs.map(x=>{const v=run[x].q[qi];return{x,y:v===Infinity?run[x].capNet*price:v*price}});
+  const d=fanChart.data.datasets;d[0].data=ser(5);d[1].data=ser(1);d[2].data=ser(4);d[3].data=ser(2);d[4].data=ser(3);
+  fanChart.options.scales.x.max=n;fanChart.update('none');}}
+if(hasChart){fanChart=new Chart($('cFan'),{type:'line',data:{datasets:[
+ {label:'90th percentile',data:[],borderColor:'transparent',pointRadius:0,fill:false,order:3},
+ {label:'10th percentile',data:[],borderColor:'transparent',pointRadius:0,fill:'-1',backgroundColor:C.retSoft,order:3},
+ {label:'75th percentile',data:[],borderColor:'transparent',pointRadius:0,fill:false,order:2},
+ {label:'25th percentile',data:[],borderColor:'transparent',pointRadius:0,fill:'-1',backgroundColor:mix(C.ret,C.paper,.35),order:2},
+ {label:'Median',data:[],borderColor:C.ret,borderWidth:2,pointRadius:0,pointHoverRadius:5,order:1}]},
+ options:{animation:false,interaction:{mode:'index',intersect:false},scales:{x:{type:'linear',min:1,grid:{display:false},border:{color:C.rule},title:{display:true,text:'Tickets bought'}},
+  y:{grace:'10%',grid:{color:C.rule},border:{display:false},ticks:{callback:v=>money(v)},title:{display:true,text:'Net result'}}},
+  plugins:{tooltip:{itemSort:(a,b)=>b.raw.y-a.raw.y,callbacks:{title:i=>fmt(i[0].raw.x)+' tickets',label:i=>`${i.dataset.label}: ${money(i.raw.y)}`}}}},
+ plugins:[refLine(0,'Break-even','left')]});}
+$('cPrice').addEventListener('input',updateCost);$('cN').addEventListener('input',updateCost);
+
+/* ---------- setK ---------- */
+function setK(k){K=k;
+ document.querySelectorAll('.kseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===k));
+ document.querySelectorAll('.kLbl').forEach(e=>e.textContent=k);
+ const r=RT[k],cents=Math.round(r.rtp);
+ $('hCents').textContent=cents;$('mRet').textContent='€'+(r.rtp/100).toFixed(2);$('mLoss').textContent='€'+(1-r.rtp/100).toFixed(2);
+ [...$('meter').children].forEach((c,i)=>c.className=i<cents?'':'l');
+ $('kAny').textContent=r.pwin.toFixed(1)+'%';$('kProfit').textContent=r.pprofit.toFixed(1)+'%';$('kTop').textContent='1 in '+fmt(r.top);$('kTopX').textContent=fmt(D.table[k][k])+'×';
+ document.querySelectorAll('#heat [data-k]').forEach(c=>c.classList.toggle('hl',+c.dataset.k===k));
+ let h='<thead><tr><th>Matched</th><th>Chance</th><th>1 in</th><th>Pays</th><th>Adds to return</th></tr></thead><tbody>';
+ for(let hit=k;hit>=0;hit--){const p=P(k,hit),m=D.table[k][hit]||0;if(p<1e-9)continue;h+=`<tr${m?'':' style="color:var(--faint)"'}><td>${hit} of ${k}</td><td>${(p*100).toFixed(p<0.001?4:2)}%</td><td>${fmt(Math.round(1/p))}</td><td>${m?fmt(m)+'×':'nothing'}</td><td>${m?(p*m*100).toFixed(2)+'¢':'–'}</td></tr>`;}
+ $('probT').innerHTML=h+`</tbody><tfoot><tr><td><b>Total</b></td><td></td><td></td><td></td><td><b>${r.rtp.toFixed(2)}¢</b></td></tr></tfoot>`;
+ if(rtpChart){rtpChart.data.datasets[0].backgroundColor=D.rtp.map(x=>x.k===k?C.ret:mix(C.ret,C.paper,.3));rtpChart.update('none');}
+ updateCost();}
+
+/* ---------- Pattern Lab ---------- */
+const P0=P(7,0),PPROF=P(7,4)+P(7,5)+P(7,6)+P(7,7),PBIG=P(7,6)+P(7,7);
+let QI=BT.methods.findIndex(m=>m.name.startsWith('Random'));QI=0;
+$('labKpi').innerHTML=`<div><b>${pct(LAB.leadAnyFrac,0)}</b><span>of fair histories had a best method that won something at least ${fmt(LAB.realLeadAny)} times, as the real leader did</span></div>
+<div><b>${pct(LAB.leadBigFrac,0)}</b><span>of fair histories had a method with at least ${LAB.realLeadBig} big wins (6+ of 7), as the real best did</span></div>
+<div><b>${pct(LAB.pairFrac,0)}</b><span>of fair histories had a pair drawn together at least ${fmt(LAB.realMaxPair)} times, as the real strongest pair was</span></div>`;
+BT.methods.forEach((m,i)=>{const el=document.createElement('button');el.setAttribute('role','option');el.innerHTML=`<span>${m.name.replace(' (baseline)','')}</span><small>${m.avgHits.toFixed(2)}</small>`;el.onclick=()=>setQ(i);$('qpList').appendChild(el);});
+$('qpList').addEventListener('keydown',e=>{if(['ArrowDown','ArrowRight'].includes(e.key)&&QI<BT.methods.length-1){e.preventDefault();setQ(QI+1,true)}if(['ArrowUp','ArrowLeft'].includes(e.key)&&QI>0){e.preventDefault();setQ(QI-1,true)}});
+function rb(lo,hi,val,min,max){const sc=v=>Math.max(0,Math.min(100,(v-min)/(max-min)*100));return `<div class="rangebar" aria-hidden="true"><i style="left:${sc(lo)}%;width:${sc(hi)-sc(lo)}%"></i><b style="left:calc(${sc(val)}% - 1px)"></b></div>`}
+function setQ(i,focus){QI=i;const m=BT.methods[i],L=LAB.methods[i],n=m.tests;
+ [...$('qpList').children].forEach((x,j)=>{x.setAttribute('aria-selected',j===i);x.tabIndex=j===i?0:-1;if(focus&&j===i)x.focus();});
+ const Ls=$('qpList');if(Ls.scrollWidth>Ls.clientWidth){const el=Ls.children[i];Ls.scrollLeft=el.offsetLeft-Ls.clientWidth/2+el.offsetWidth/2;}
+ $('qpName').textContent=m.name;$('qpBalls').innerHTML=m.next.map(x=>`<span>${x}</span>`).join('');$('qpDesc').textContent=m.desc;
+ const row=(lbl,real,exp,lo,hi)=>{const mn=Math.min(lo,real,exp)*0.9,mx=Math.max(hi,real,exp)*1.1;const inside=real>=lo&&real<=hi;
+  return `<tr><td>${lbl}<br><span class="note">expected ${exp.toFixed(0)}</span></td><td><b>${fmt(real)}</b></td><td>${fmt(lo)}–${fmt(hi)}</td><td style="width:34%">${rb(lo,hi,real,mn,mx)}</td><td class="${inside?'ok':'flag'}">${inside?'Within':'Outside'}</td></tr>`};
+ $('qpCmp').innerHTML=`<thead><tr><th>In ${fmt(n)} test draws</th><th>Real</th><th>Fair range</th><th></th><th></th></tr></thead><tbody>`+
+  row('Stake back (0 of 7)',m.refund,n*P0,L.refund[0],L.refund[1])+row('Profit (4+ of 7)',m.profit,n*PPROF,L.profit[0],L.profit[1])+row('Big win (6+ of 7)',m.big,n*PBIG,L.big[0],L.big[1])+'</tbody>';
+ $('qpTest').innerHTML=`Average matches: <b>${m.avgHits.toFixed(2)}</b> of 7 against 2.33 by chance. Return on €1 tickets: <b>${m.returnPct.toFixed(1)}%</b> (fair range ${L.ret[0].toFixed(0)}–${L.ret[1].toFixed(0)}%, nominal expectation 58.2%). ${m.note||''}`;}
+setQ(QI);
+// leader chart
+if(hasChart){const hb=LAB.leadAnyHist;new Chart($('cLead'),{type:'bar',data:{labels:hb.map(b=>b[0]),datasets:[{data:hb.map(b=>b[1]),backgroundColor:hb.map(b=>b[0]>=LAB.realLeadAny?C.ret:mix(C.ret,C.paper,.35)),borderRadius:2,barPercentage:1,categoryPercentage:.92}]},
+ options:{scales:{x:{grid:{display:false},title:{display:true,text:"Best method's 'won something' count in a fair history"},ticks:{maxRotation:0,autoSkip:true}},y:{grid:{color:C.rule},border:{display:false},title:{display:true,text:'Fair histories'}}},
+ plugins:{tooltip:{callbacks:{title:i=>'Best method won something '+i[0].label+'–'+(+i[0].label+LAB.leadBin-1)+' times',label:i=>i.raw+' of '+fmt(LAB.n)+' histories'}}}}});}
+$('leadCap').textContent=`Across ${fmt(LAB.n)} fair histories, the best of the 14 methods won something (stake back or profit) at least ${fmt(LAB.realLeadAny)} times in ${pct(LAB.leadAnyFrac,0)} of them (darker bars). The real leader, ${LAB.realLeadName}, reached ${fmt(LAB.realLeadAny)}. Picking the best method after the fact makes a strong-looking leader likely even when no method works.`;
+// methods table
+$('btT').innerHTML='<thead><tr><th>Method</th><th>Avg matches</th><th>Stake back</th><th>Profit</th><th>Big wins</th><th>Return</th><th>Won something: real / fair range</th></tr></thead><tbody>'+BT.methods.map((m,i)=>{const L=LAB.methods[i],a=m.anyWin,ins=a>=L.any[0]&&a<=L.any[1];
+ return `<tr${m.name.startsWith('Random')?' class="sel"':''}><td>${m.name}</td><td>${m.avgHits.toFixed(3)}</td><td>${pct(m.refund/m.tests)}</td><td>${pct(m.profit/m.tests)}</td><td>${m.big}</td><td>${m.returnPct.toFixed(1)}%</td><td><span class="${ins?'ok':'flag'}">${fmt(a)}</span> / ${fmt(L.any[0])}–${fmt(L.any[1])}</td></tr>`}).join('')+
+ `</tbody><tfoot><tr><td>Chance expectation</td><td>2.333</td><td>${pct(P0)}</td><td>${pct(PPROF)}</td><td>8.3</td><td>58.2%</td><td>409</td></tr></tfoot>`;
+
+/* ---------- integrity ---------- */
+const ERAS=[['all','All draws'],['mechanical','Ball machine'],['generator','Generator']],SES=[['all','All'],['morning','Morning'],['afternoon','Afternoon'],['evening','Evening']];
+let ERA='generator',SESS='all',devChart;
+function mkSeg(el,items,get,set){items.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.v=v;b.onclick=()=>{set(v);updInt()};el.appendChild(b);});}
+mkSeg($('eraSeg'),ERAS,()=>ERA,v=>ERA=v);mkSeg($('sesSeg'),SES,()=>SESS,v=>SESS=v);
+const inCI=(ci,e)=>e>=ci[0]&&e<=ci[1];
+function updInt(){
+ [...$('eraSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ERA));[...$('sesSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===SESS));
+ const s=INT.filters[ERA+'|'+SESS];
+ const r=(name,what,obs,exp,ci,ok)=>`<tr><td>${name}<br><span class="note">${what}</span></td><td>${obs}</td><td>${exp}</td><td>${ci}</td><td class="${ok?'ok':'flag'}">${ok?'As expected':'Outside range'}</td></tr>`;
+ $('intT').innerHTML=`<thead><tr><th>Test (${fmt(s.n)} draws, ${s.first} to ${s.last})</th><th>Observed</th><th>Fair draws</th><th>95% range</th><th></th></tr></thead><tbody>`+
+  r('Number frequency','Do all 60 numbers come up equally often? (χ², 59 df)','χ² '+s.chi2,'≈59','p = '+s.p,s.p>=0.05)+
+  r('Carry-over','Numbers repeated from the previous draw in the selection',s.overlap.mean.toFixed(2),s.overlap.expected.toFixed(2),s.overlap.ci.map(v=>v.toFixed(2)).join('–'),inCI(s.overlap.ci,s.overlap.expected))+
+  r('Sum correlation','Does a high-sum draw tend to follow a high-sum draw?',s.sumAuto.r.toFixed(3),'0',s.sumAuto.ci.map(v=>v.toFixed(3)).join(' to '),inCI(s.sumAuto.ci,0))+
+  r('Low numbers','Numbers 1–30 per draw',s.low.mean.toFixed(2),'10.00',s.low.ci.map(v=>v.toFixed(2)).join('–'),inCI(s.low.ci,10))+
+  r('Odd numbers','Odd numbers per draw',s.odd.mean.toFixed(2),'10.00',s.odd.ci.map(v=>v.toFixed(2)).join('–'),inCI(s.odd.ci,10))+'</tbody>';
+ $('devTitle').textContent=`Number frequency against expectation: ${ERAS.find(e=>e[0]===ERA)[1].toLowerCase()}, ${SESS==='all'?'all sessions':SESS+' draws'}`;
+ if(devChart){devChart.data.datasets[0].data=s.dev;devChart.options.scales.y.min=-Math.max(8,Math.ceil(s.maxDev));devChart.options.scales.y.max=Math.max(8,Math.ceil(s.maxDev));devChart.update();}}
+if(hasChart){
+ const lbl=Array.from({length:60},(_,i)=>i+1);
+ devChart=new Chart($('cDev'),{type:'bar',data:{labels:lbl,datasets:[{data:[],backgroundColor:c=>c.raw>=0?C.ret:C.loss,borderRadius:2,barPercentage:.8,categoryPercentage:1}]},
+  options:{scales:{y:{grid:{color:C.rule},border:{display:false},ticks:{callback:v=>(v>0?'+':'')+v+'%'}},x:{grid:{display:false},ticks:{autoSkip:false,maxRotation:0,callback:(v,i)=>[1,10,20,30,40,50,60].includes(i+1)?i+1:''}}},
+  plugins:{tooltip:{callbacks:{title:i=>'Number '+i[0].label,label:i=>`${i.raw>0?'+':''}${i.raw}% vs expected`}}}}});
+ const py=INT.perYear;new Chart($('cCov'),{type:'bar',data:{labels:py.map(y=>y[0]),datasets:[{data:py.map(y=>y[1]),backgroundColor:py.map(y=>y[0]>='2025'?C.ret:mix(C.ret,C.paper,.45)),borderRadius:3,barPercentage:.75}]},
+  options:{scales:{y:{grid:{color:C.rule},border:{display:false}},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,autoSkipPadding:8}}},plugins:{tooltip:{callbacks:{label:i=>fmt(i.raw)+' draws'}}}}});
+ new Chart($('cYear'),{type:'bar',data:{labels:D.perYear.map(y=>y[0]),datasets:[{data:D.perYear.map(y=>y[2]),backgroundColor:D.perYear.map(y=>y[2]>D.crit95?C.loss:mix(C.ret,C.paper,.55)),borderRadius:3,barPercentage:.75}]},
+  options:{scales:{y:{grid:{color:C.rule},border:{display:false}},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,autoSkipPadding:8}}},
+  plugins:{tooltip:{callbacks:{label:i=>`χ² ${i.raw} · ${fmt(D.perYear[i.dataIndex][1])} draws`}}}},plugins:[refLine(D.crit95,'95% threshold')]});
+ const obsTheory=(el,labels,obs,th,xlab)=>new Chart($(el),{data:{labels,datasets:[
+  {type:'bar',label:'Observed',data:obs,backgroundColor:mix(C.ret,C.paper,.55),borderRadius:3,barPercentage:.85,categoryPercentage:.95,order:2},
+  {type:'line',label:'Theory',data:th,borderColor:C.ink,borderWidth:1.5,pointRadius:0,tension:.3,order:1}]},
+  options:{interaction:{mode:'index',intersect:false},scales:{y:{grid:{color:C.rule},border:{display:false}},x:{grid:{display:false},title:{display:true,text:xlab},ticks:{maxRotation:0,autoSkip:true}}},
+  plugins:{legend:{display:true,position:'top',align:'end',labels:{boxWidth:12,boxHeight:12,useBorderRadius:true,borderRadius:2}},tooltip:{displayColors:true,callbacks:{label:i=>`${i.dataset.label}: ${fmt(i.raw)}`}}}}});
+ obsTheory('cOv',Array.from({length:15},(_,i)=>i),D.overlap.slice(0,15),D.overlapTheory.slice(0,15),'Numbers repeated');
+ const sk=Object.keys(D.sumTheory).map(Number).sort((a,b)=>a-b).filter(k=>k>=380&&k<=820);
+ obsTheory('cSum',sk.map(String),sk.map(k=>D.sumHist[k]||0),sk.map(k=>D.sumTheory[k]),'Sum of numbers');
+}
+$('covCap').textContent=`Draws per year in the archive, ${fmt(__N_RAW__)} in total. Missing draw numbers: ${INT.missing.join(', ')}. Days with one draw: ${fmt(INT.drawsPerDay['1'])}, two: ${fmt(INT.drawsPerDay['2'])}, three: ${fmt(INT.drawsPerDay['3'])}. Three draws a day since ${INT.threeDrawDaysFrom}. Darker bars: generator era.`;
+updInt();
+setK(K);
+
+const links=[...document.querySelectorAll('.rail nav a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('main section').forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
