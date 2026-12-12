@@ -20,8 +20,9 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 "Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 "Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--ret);text-underline-offset:3px}
+table,.big,.keyfacts dd,.seg,.risk,#calcOut b{font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--ret);outline-offset:2px;border-radius:4px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px}
 /* rail */
