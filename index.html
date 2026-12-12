@@ -102,6 +102,13 @@ ul{padding-left:1.1em;max-width:70ch}li{margin:.3em 0}
 .calc select,.calc input{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:130px}
 #calcOut{font-size:15px;max-width:70ch}
 #calcOut b{font-weight:700}
+.qp{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:16px 20px;margin:0 0 36px;background:var(--surface);border-radius:14px}
+.qp-balls{display:flex;gap:8px;flex-wrap:wrap}
+.qp-balls span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ret);font-variant-numeric:tabular-nums}
+.qp-text{flex:1;min-width:220px;font-size:14px;color:var(--muted);line-height:1.5}
+.qp-text b{color:var(--ink);display:block;font-size:15px}
+.qp button{font:inherit;font-weight:600;font-size:14px;color:var(--paper);background:var(--ink);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+@media (max-width:900px){.qp-balls{gap:6px}.qp-balls span{width:34px;height:34px;font-size:14px}}
 footer{color:var(--muted);font-size:13px;border-top:1px solid var(--rule);padding-top:24px;margin-top:56px}
 @media (max-width:900px){
  .wrap{grid-template-columns:1fr;gap:0}
@@ -131,6 +138,11 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--rule);paddin
 
 <main>
 <section id="summary">
+ <div class="qp" aria-live="polite">
+  <div class="qp-balls" id="qpBalls" aria-label="Seven randomly picked numbers"></div>
+  <div class="qp-text"><b>Seven numbers, picked at random</b>Nobody can predict the next draw, and these aren't a forecast. They're exactly as likely as any other seven: matching all 7 happens about once in 4,982 tickets.</div>
+  <button type="button" id="qpNew">New numbers</button>
+ </div>
  <h1>Every euro buys back <span id="hCents">58</span> cents.</h1>
  <p class="sub">A factsheet for a single Kenoloto ticket, written the way you'd describe an investment product: what it costs, what it pays back on average, how wide the outcomes are, and whether the draws are fair.</p>
 
@@ -355,6 +367,9 @@ if(hasChart){
  const sk=Object.keys(D.sumTheory).map(Number).sort((a,b)=>a-b).filter(k=>k>=380&&k<=820);
  obsTheory('cSum',sk.map(String),sk.map(k=>D.sumHist[k]||0),sk.map(k=>D.sumTheory[k]),'Sum of numbers');
 }
+function quickPick(){const s=new Set(),a=new Uint32Array(1);while(s.size<7){crypto.getRandomValues(a);s.add(1+a[0]%60)}
+ $('qpBalls').innerHTML=[...s].sort((x,y)=>x-y).map(n=>`<span>${n}</span>`).join('');}
+$('qpNew').addEventListener('click',quickPick);quickPick();
 setK(K);
 
 // rail highlight
