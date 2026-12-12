@@ -56,7 +56,7 @@ p{max-width:68ch;margin:0 0 14px}
 .meter-row i{border-radius:2px;background:var(--ret);transition:background .35s}
 .meter-row i.l{background:var(--loss-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--loss) 35%,transparent)}
 .meter-legend{display:flex;justify-content:space-between;gap:16px;margin-top:12px}
-#probT,#scenT,#chiT{min-width:520px}
+#probT,#scenT,#chiT,#btT{min-width:520px}
 .big{font-size:clamp(2rem,4.2vw,3rem);font-weight:800;letter-spacing:-.03em;line-height:1}
 .big.ret{color:var(--ret)}.big.loss{color:var(--loss)}
 .meter-legend div span{display:block;color:var(--muted);font-size:14px;margin-top:6px}
@@ -102,12 +102,19 @@ ul{padding-left:1.1em;max-width:70ch}li{margin:.3em 0}
 .calc select,.calc input{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:130px}
 #calcOut{font-size:15px;max-width:70ch}
 #calcOut b{font-weight:700}
-.qp{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:16px 20px;margin:0 0 36px;background:var(--surface);border-radius:14px}
-.qp-balls{display:flex;gap:8px;flex-wrap:wrap}
+.qp{padding:18px 20px;margin:0 0 36px;background:var(--surface);border-radius:14px}
+.qp-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.qp-head>b{font-size:15px}
+.qp-seg{flex-wrap:wrap;background:var(--paper)}
+.qp-seg button{min-width:0;padding:6px 10px;font-size:13px}
+.qp-seg button[aria-pressed=true]{background:var(--surface)}
+.qp-body{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:16px 0 12px}
+.qp-balls{display:flex;gap:8px}
 .qp-balls span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ret);font-variant-numeric:tabular-nums}
 .qp-text{flex:1;min-width:220px;font-size:14px;color:var(--muted);line-height:1.5}
-.qp-text b{color:var(--ink);display:block;font-size:15px}
-.qp button{font:inherit;font-weight:600;font-size:14px;color:var(--paper);background:var(--ink);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+.qp-text b{color:var(--ink);font-variant-numeric:tabular-nums}
+.qp-disc{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0;max-width:none;border-top:1px solid var(--rule);padding-top:10px}
+.qp-disc b{color:var(--ink)}
 @media (max-width:900px){.qp-balls{gap:6px}.qp-balls span{width:34px;height:34px;font-size:14px}}
 footer{color:var(--muted);font-size:13px;border-top:1px solid var(--rule);padding-top:24px;margin-top:56px}
 @media (max-width:900px){
@@ -138,10 +145,16 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--rule);paddin
 
 <main>
 <section id="summary">
- <div class="qp" aria-live="polite">
-  <div class="qp-balls" id="qpBalls" aria-label="Seven randomly picked numbers"></div>
-  <div class="qp-text"><b>Seven numbers, picked at random</b>Nobody can predict the next draw, and these aren't a forecast. They're exactly as likely as any other seven: matching all 7 happens about once in 4,982 tickets.</div>
-  <button type="button" id="qpNew">New numbers</button>
+ <div class="qp">
+  <div class="qp-head">
+   <b>Next-draw picks by pattern</b>
+   <div class="seg qp-seg" id="qpSeg" role="group" aria-label="Pattern method"></div>
+  </div>
+  <div class="qp-body" aria-live="polite">
+   <div class="qp-balls" id="qpBalls" aria-label="Seven numbers picked by this method"></div>
+   <div class="qp-text" id="qpText"></div>
+  </div>
+  <p class="qp-disc"><b>Information only, not a recommendation.</b> These picks use draws up to no. 15537 (12 Dec 2026). Every method was tested on 1,971 past draws and none beat chance, which gives 2.33 matches out of 7 on average. Draws are random; any seven numbers have the same 1 in 4,982 chance of matching all seven.</p>
  </div>
  <h1>Every euro buys back <span id="hCents">58</span> cents.</h1>
  <p class="sub">A factsheet for a single Kenoloto ticket, written the way you'd describe an investment product: what it costs, what it pays back on average, how wide the outcomes are, and whether the draws are fair.</p>
@@ -226,6 +239,10 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--rule);paddin
  </div>
  <div class="callout"><b>What the test says</b>The machine had a small but real unevenness: the largest deviations were 3–4%, and the test rejects uniformity at p ≈ 0.001. The generator shows nothing unusual (p = 0.42). Even the machine's bias was around a hundred times too small to overcome the operator's margin.</div>
 
+ <h3>Do number patterns work?</h3>
+ <p>Each method picked 7 numbers before every draw from no. 13567 onwards, using only earlier draws, and was scored on the result. Pure chance gives 2.33 matches and a 58.2% return.</p>
+ <div class="tscroll"><table id="btT"></table></div>
+ <p class="note">Returns swing a lot because one 7-of-7 hit pays 500×. The "overdue" method's higher return comes from a single 7-of-7 hit in 1,971 tickets, about what luck delivers (0.4 expected). The standard error of a return over 1,971 tickets is about ±16 percentage points, so every row is consistent with chance.</p>
  <h3>Frequency test by year</h3>
  <figure><div class="fig short"><canvas id="cYear" aria-label="Chi-square statistic by year"></canvas></div>
  <figcaption>χ² with 59 degrees of freedom, scaled for drawing without replacement. Dashed line: 95% threshold (77.9). By chance alone, one or two of the 32 years would cross it; three did.</figcaption></figure>
@@ -367,9 +384,15 @@ if(hasChart){
  const sk=Object.keys(D.sumTheory).map(Number).sort((a,b)=>a-b).filter(k=>k>=380&&k<=820);
  obsTheory('cSum',sk.map(String),sk.map(k=>D.sumHist[k]||0),sk.map(k=>D.sumTheory[k]),'Sum of numbers');
 }
-function quickPick(){const s=new Set(),a=new Uint32Array(1);while(s.size<7){crypto.getRandomValues(a);s.add(1+a[0]%60)}
- $('qpBalls').innerHTML=[...s].sort((x,y)=>x-y).map(n=>`<span>${n}</span>`).join('');}
-$('qpNew').addEventListener('click',quickPick);quickPick();
+const BT=[{"name":"Hot, last 30 draws","tests":1971,"avgHits":2.323,"returnPct":48.8,"dist":[111,377,636,533,247,59,8,0],"next":[11,18,38,46,52,59,60],"desc":"The 7 numbers drawn most often in the last 30 draws."},{"name":"Hot, last 100 draws","tests":1971,"avgHits":2.309,"returnPct":53.8,"dist":[102,420,631,502,230,72,14,0],"next":[11,14,18,22,52,57,60],"desc":"The 7 numbers drawn most often in the last 100 draws."},{"name":"Hot, all RNG draws","tests":1971,"avgHits":2.363,"returnPct":50.5,"dist":[87,393,632,523,256,73,7,0],"next":[1,7,8,11,29,37,47],"desc":"The 7 numbers drawn most often since the generator started in January 2025."},{"name":"Cold, last 100 draws","tests":1971,"avgHits":2.337,"returnPct":50.6,"dist":[98,399,629,514,256,67,8,0],"next":[3,10,13,27,35,44,45],"desc":"The 7 numbers drawn least often in the last 100 draws."},{"name":"Overdue (longest absent)","tests":1971,"avgHits":2.341,"returnPct":69.1,"dist":[85,381,660,535,246,60,3,1],"next":[4,7,16,29,30,47,50],"desc":"The 7 numbers that have gone longest without appearing."},{"name":"Repeat from last draw","tests":1971,"avgHits":2.361,"returnPct":45.7,"dist":[97,353,647,556,256,58,4,0],"next":[2,14,36,38,41,46,60],"desc":"7 numbers from the latest draw, favouring those also frequent recently."},{"name":"Random pick (baseline)","tests":1971,"avgHits":2.386,"returnPct":49.4,"dist":[94,371,600,570,265,65,6,0],"next":[12,27,29,31,46,50,55],"desc":""}];let QI=2;
+BT.forEach((b,i)=>{const el=document.createElement('button');el.textContent=b.name.replace(' (baseline)','');el.setAttribute('aria-pressed',i===QI);el.onclick=()=>setQ(i);$('qpSeg').appendChild(el);});
+function setQ(i){QI=i;const b=BT[i];[...$('qpSeg').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));
+ $('qpBalls').innerHTML=b.next.map(n=>`<span>${n}</span>`).join('');
+ const d=b.avgHits-2.333;
+ $('qpText').innerHTML=`${b.desc} Back-tested: <b>${b.avgHits.toFixed(2)}</b> matches per draw on average, chance gives <b>2.33</b> (${d>=0?'+':''}${d.toFixed(2)}, within normal luck).`;}
+setQ(QI);
+
+$('btT').innerHTML='<thead><tr><th>Method</th><th>Draws tested</th><th>Avg matches (of 7)</th><th>vs chance</th><th>7 of 7 hits</th><th>Return</th></tr></thead><tbody>'+BT.map(b=>`<tr${b.name.includes('baseline')?' class="sel"':''}><td>${b.name}</td><td>${fmt(b.tests)}</td><td>${b.avgHits.toFixed(3)}</td><td>${(b.avgHits-2.333>=0?'+':'')+(b.avgHits-2.333).toFixed(3)}</td><td>${b.dist[7]}</td><td>${b.returnPct.toFixed(1)}%</td></tr>`).join('')+'</tbody>';
 setK(K);
 
 // rail highlight
