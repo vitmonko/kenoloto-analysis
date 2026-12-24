@@ -2,7 +2,8 @@
 
 A one-page analysis of Olifėja's Kenoloto lottery (Lithuania): what one ticket costs and returns, what repeated play usually costs (exact, not simulated), a Pattern Lab that tests 14 number-pattern methods against simulated fair draws, and a draw integrity explorer for all 15,536 draws from 1995 to 12 December 2026.
 
-Live page: https://vitmonko.github.io/kenoloto-analysis/
+Live page (Lithuanian): https://vitmonko.github.io/kenoloto-analysis/
+English: https://vitmonko.github.io/kenoloto-analysis/en/
 
 ## Repository
 
@@ -14,7 +15,7 @@ Live page: https://vitmonko.github.io/kenoloto-analysis/
 | `analysis/integrity.py` | Archive coverage and dependence tests by era and session. |
 | `analysis/cost.py` | Exact cost-of-play distribution (the page runs the same calculation in JavaScript). |
 | `results/` | Back-test summary, every method's pick and outcome for every draw, fair-history results, integrity results, page statistics. |
-| `src/` | Page template and build script. `index.html` is generated. |
+| `src/` | Page template, Lithuanian translation (`i18n_lt.py`) and build script. `index.html` (Lithuanian) and `en/index.html` (English) are generated. |
 
 ## Reproduce
 

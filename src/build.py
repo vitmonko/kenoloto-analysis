@@ -56,17 +56,38 @@ def main():
      "Old machine bias": "It did worse than its fair range. The old machine's small bias does not carry over to the generator.",
      "Random pick (baseline)": "This is luck alone, and it performs in the same range as the pattern methods.",
     }
-    for m in M:
-        m["desc"] = DESC[m["name"]]; m["note"] = NOTE.get(m["name"], "")
-    t = open(os.path.join(ROOT, "src", "template.html")).read()
-    j = lambda o: json.dumps(o, separators=(",", ":"))
-    for k, v in {"__D__": j(D), "__BT__": j(B), "__LAB__": j(LAB), "__INT__": j(I), "__N_RAW__": str(D["n"]),
-                 "__N__": f"{D['n']:,}", "__CRIT__": str(D["crit95"])}.items():
-        t = t.replace(k, v)
-    assert "__" not in t.replace("__proto__", ""), "unfilled placeholder"
-    open(os.path.join(ROOT, "index.html"), "w").write(t)
-    print("index.html built", len(t), "bytes; leader frac", LAB["leadAnyFrac"], "big frac", LAB["leadBigFrac"])
-
+    import copy, sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import i18n_lt as LT
+    base = open(os.path.join(ROOT, "src", "template.html")).read()
+    j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False)
+    alt = ('<link rel="alternate" hreflang="lt" href="https://vitmonko.github.io/kenoloto-analysis/">'
+           '<link rel="alternate" hreflang="en" href="https://vitmonko.github.io/kenoloto-analysis/en/">')
+    for lang, out in (("lt", "index.html"), ("en", os.path.join("en", "index.html"))):
+        B2 = copy.deepcopy(B); LAB2 = copy.deepcopy(LAB)
+        notes = LT.notes(M, lab_m, LAB) if lang == "lt" else NOTE
+        for m in B2["methods"]:
+            en = m["name"]
+            m["desc"] = LT.DESC[en] if lang == "lt" else DESC[en]
+            m["note"] = notes.get(en, "")
+            if lang == "lt":
+                m["name"] = LT.NAMES[en]
+        if lang == "lt":
+            LAB2["realLeadName"] = LT.NAMES[LAB["realLeadName"]]
+        t = base
+        if lang == "lt":
+            for a, b in LT.PAIRS:
+                assert a in t, "translation source not found: " + a[:70]
+                t = t.replace(a, b)
+        n_fmt = f"{D['n']:,}".replace(",", " ") if lang == "lt" else f"{D['n']:,}"
+        crit = str(D["crit95"]).replace(".", ",") if lang == "lt" else str(D["crit95"])
+        for k, v in {"__D__": j(D), "__BT__": j(B2), "__LAB__": j(LAB2), "__INT__": j(I), "__N_RAW__": str(D["n"]),
+                     "__N__": n_fmt, "__CRIT__": crit, "__LANG__": LT.lang_switch(lang), "__ALT__": alt}.items():
+            t = t.replace(k, v)
+        assert "__" not in t.replace("__proto__", ""), "unfilled placeholder"
+        os.makedirs(os.path.dirname(os.path.join(ROOT, out)) or ROOT, exist_ok=True)
+        open(os.path.join(ROOT, out), "w").write(t)
+        print(out, "built", len(t), "bytes")
 
 if __name__ == "__main__":
     main()
